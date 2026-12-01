@@ -135,7 +135,7 @@ export default function ChatTestPage() {
 
   return (
     <main className="h-dvh overflow-hidden text-[#624B3D]">
-      <div className="mx-auto flex h-full max-w-2xl flex-col border border-black/10">
+      <div className="mx-auto flex h-full max-w-2xl flex-col min-[720px]:border min-[720px]:border-black/10">
 
          <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-3">
 
@@ -375,7 +375,7 @@ export default function ChatTestPage() {
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="메시지 전송"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A58570] text-white transition-colors hover:bg-[#94745F] disabled:opacity-40"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#A58570] text-white transition-colors hover:bg-[#94745F] disabled:opacity-40"
             >
               <Send size={18} />
             </button>

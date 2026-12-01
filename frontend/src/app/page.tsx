@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <main className="flex min-h-dvh justify-center text-[#4B4039] ">
 
-      <div className="w-full max-w-md min-[720px]:px-6 px-2 g-[#F9F3EB] min-[720px]:border min-[720px]:border-black/10">
+      <div className="w-full max-w-md min-[720px]:px-6 px-3 g-[#F9F3EB] min-[720px]:border min-[720px]:border-black/10">
 
         {/* BebeMomo Logo */}
         <div className="mt-5 min-[720px]:mb-17 mb-10 flex flex-col items-center">
@@ -97,7 +97,7 @@ export default function Home() {
         </div>
 
         {/* Footer */}
-        <footer className="mt-20 text-center text-[11px] tracking-wide text-[#A58570]">
+        <footer className="min-[720px]:mt-20 mt-18 text-center text-[11px] tracking-wide text-[#A58570]">
           @BebeMomo · AI Care Agent
         </footer>
 
