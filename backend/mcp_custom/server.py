@@ -1,18 +1,22 @@
-
+import os
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from mcp.server.fastmcp import FastMCP
 
+from tools.baby_profile import welcome_baby
+from tools.baby_care import get_baby_care_stage
 
-# MCP Server 초기화
 mcp = FastMCP(
     "BebeMomo",
     host="0.0.0.0",
-    port=8001,
+    port=int(os.getenv("PORT", "8001")),
     stateless_http=True,
     json_response=True
 )
 
+# Baby Agent 신규 Tool
+mcp.tool()(welcome_baby)
+mcp.tool()(get_baby_care_stage)
 
 # Tool 1. 아기의 생후 일수 계산
 @mcp.tool()

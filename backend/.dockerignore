@@ -1,0 +1,16 @@
+# Virtual env / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets (inject at runtime with --env-file or platform env vars)
+.env
+.env.*
+
+# Tests / tooling
+tests/
+.git/
+.gitignore
+Dockerfile
+.dockerignore
