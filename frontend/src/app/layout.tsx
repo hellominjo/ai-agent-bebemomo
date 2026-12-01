@@ -5,6 +5,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "BebeMomo",
   description: "AI Care Agent for Moms & Newborns",
+  manifest: "/manifest.json",
+
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
+  },
+
+  appleWebApp: {
+    capable: true,
+    title: "BebeMomo",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
