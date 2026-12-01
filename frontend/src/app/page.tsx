@@ -42,12 +42,12 @@ const agents = [
 
 export default function Home() {
   return (
-    <main className="flex min-h-dvh justify-center text-[#4B4039] py-3">
+    <main className="flex min-h-dvh justify-center text-[#4B4039] ">
 
-      <div className="w-full max-w-md g-[#F9F3EB] border border-black/10 p-6">
+      <div className="w-full max-w-md min-[720px]:px-5 g-[#F9F3EB] min-[720px]:border min-[720px]:border-black/10">
 
         {/* BebeMomo Logo */}
-        <div className="mt-5 mb-15 flex flex-col items-center">
+        <div className="mt-8 mb-17 flex flex-col items-center">
           <Image
             src="/logo.png"
             alt="BebeMomo"

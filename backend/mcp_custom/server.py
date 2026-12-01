@@ -4,7 +4,10 @@ from zoneinfo import ZoneInfo
 from mcp.server.fastmcp import FastMCP
 
 from tools.baby_profile import welcome_baby
-from tools.baby_care import get_baby_care_stage
+from tools.baby_care import (
+    get_baby_care_stage,
+    get_vaccination_schedule
+)
 
 mcp = FastMCP(
     "BebeMomo",
@@ -14,9 +17,10 @@ mcp = FastMCP(
     json_response=True
 )
 
-# Baby Agent 신규 Tool
+# Baby Agent
 mcp.tool()(welcome_baby)
 mcp.tool()(get_baby_care_stage)
+mcp.tool()(get_vaccination_schedule)
 
 # Tool 1. 아기의 생후 일수 계산
 @mcp.tool()

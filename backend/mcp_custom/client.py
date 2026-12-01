@@ -1,12 +1,103 @@
 
+import os
 import asyncio
 import json
+import time
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 
-MCP_SERVER_URL = "http://127.0.0.1:8001/mcp"
+MCP_SERVER_URL = os.getenv(
+    "MCP_SERVER_URL",
+    "http://127.0.0.1:8001/mcp"
+)
+
+# ==================================================
+# MCP Tool 호출
+# FastAPI 및 Frontend Chat UI 테스트용
+# ==================================================
+
+async def call_mcp_tool(
+    tool_name: str,
+    arguments: dict
+) -> dict:
+
+    start_time = time.perf_counter()
+
+    async with streamablehttp_client(
+        MCP_SERVER_URL
+    ) as (read, write, _):
+
+        async with ClientSession(read, write) as session:
+
+            # MCP Server 초기화
+            await session.initialize()
+
+            # MCP Tool 호출
+            result = await session.call_tool(
+                tool_name,
+                arguments=arguments
+            )
+
+            # MCP 응답 데이터 추출
+            data = getattr(
+                result,
+                "structuredContent",
+                None
+            )
+
+            # SDK 버전에 따른 Text 응답 처리
+            if data is None:
+
+                data = {}
+
+                for content in result.content:
+
+                    if content.type == "text":
+
+                        try:
+                            data = json.loads(content.text)
+
+                        except json.JSONDecodeError:
+                            data = {
+                                "message": content.text
+                            }
+
+                        break
+
+            # MCP 반환 구조 정리
+            if isinstance(data, dict):
+
+                if isinstance(data.get("result"), dict):
+                    data = data["result"]
+
+            # 실행 상태 확인
+            is_error = result.isError or (
+                isinstance(data, dict)
+                and data.get("status") == "error"
+            )
+
+            # 실행 시간 계산
+            elapsed_ms = round(
+                (time.perf_counter() - start_time) * 1000
+            )
+
+            # Frontend MCP Debug 응답
+            return {
+                "tool": tool_name,
+                "arguments": arguments,
+                "result": data,
+                "status": (
+                    "error" if is_error else "success"
+                ),
+                "elapsed_ms": elapsed_ms
+            }
+
+
+# ==================================================
+# 기존 MCP Server 연결 및 CLI 테스트
+# ==================================================
 
 async def main():
 
@@ -65,6 +156,10 @@ async def main():
                 )
             )
 
+
+# ==================================================
+# CLI 실행
+# ==================================================
 
 if __name__ == "__main__":
     asyncio.run(main())

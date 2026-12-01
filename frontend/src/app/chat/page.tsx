@@ -2,6 +2,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import {
   Send,
@@ -134,31 +135,35 @@ export default function ChatTestPage() {
 
   return (
     <main className="h-dvh overflow-hidden text-[#624B3D]">
-      <div className="mx-auto flex h-full max-w-3xl flex-col">
+      <div className="mx-auto flex h-full max-w-2xl flex-col border border-black/10">
 
-        {/* =========================
-            Header
-        ========================= */}
-        <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-4">
+         <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-4">
 
-          <Image
-            src="/logo.png"
-            alt="BebeMomo"
-            width={44}
-            height={44}
-            className="h-11 w-11 shrink-0 rounded-full object-contain"
-            priority
-          />
+          <Link
+            href="/"
+            aria-label="BebeMomo 홈으로 이동"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl "
+          >
+            <Image
+              src="/logo.png"
+              alt="BebeMomo"
+              width={44}
+              height={44}
+              className="h-11 w-11 shrink-0 rounded-full object-contain"
+              priority
+            />
 
-          <div className="min-w-0 flex-1">
-            <h1 className="text-base font-bold">
-              BebeMomo
-            </h1>
+            <div className="min-w-0">
+              <h1 className="text-base font-bold">
+                <span className="text-[#398DBD]">Bebe</span>
+                <span className="text-[#E47E67]">Momo</span>
+              </h1>
 
-            <p className="mt-0.5 text-xs text-[#806B5C]">
-              아기의 첫 100일을 함께하는 AI 돌봄 파트너
-            </p>
-          </div>
+              <p className="mt-0.5 text-xs text-[#806B5C]">
+                엄마와 아기 곁을 지키는 AI Care
+              </p>
+            </div>
+          </Link>
 
           <button
             type="button"
@@ -193,17 +198,11 @@ export default function ChatTestPage() {
 
               <div className="space-y-3 text-center">
 
-                <h2 className="text-2xl font-bold leading-relaxed">
-                  아기의 첫 100일,
+                <h2 className="text-xl font-bold leading-relaxed">
+                  엄마도 아기도 처음이니까
                   <br />
-                  엄마의 새로운 100일.
+                  베베와 모모가 늘 곁에 있을게요
                 </h2>
-
-                <p className="text-sm leading-relaxed text-[#806B5C]">
-                  아기를 돌보는 엄마,
-                  <br />
-                  그 엄마를 돌보는 AI.
-                </p>
 
               </div>
 
@@ -259,7 +258,7 @@ export default function ChatTestPage() {
 
                 {/* 메시지 말풍선 */}
                 <div
-                  className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-[13px] leading-relaxed font-medium ${
                     message.role === "user"
                       ? "rounded-tr-sm bg-[#E9D8C8] text-[#624B3D]"
                       : "rounded-tl-sm border border-[#E9D8C8] bg-white text-[#624B3D]"
@@ -352,7 +351,7 @@ export default function ChatTestPage() {
         {/* =========================
             Chat Input
         ========================= */}
-        <footer className="shrink-0 border-t border-[#E9D8C8] bg-[#F9F3EB] px-4 py-3">
+        <footer className="shrink-0 border-t border-[#E9D8C8] px-4 py-3">
 
           <form
             className="flex items-center gap-2 rounded-2xl border border-[#E9D8C8] bg-white p-2"
@@ -369,7 +368,7 @@ export default function ChatTestPage() {
               placeholder="베베모모에게 이야기해 주세요."
               aria-label="채팅 메시지"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
+              className="min-w-0 flex-1 bg-white px-3 text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
             />
 
             <button

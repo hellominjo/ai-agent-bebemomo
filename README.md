@@ -58,4 +58,3 @@ ai-agnet-bebemomo/
 ## About
 
 Developed for the Kakao MCP Agent Competition.
-

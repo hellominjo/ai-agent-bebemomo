@@ -16,3 +16,20 @@ body {
   font-family: var(--font-sans);
   word-break: keep-all;
 }
+
+/* 클릭 가능한 요소는 손가락 커서로 표시 (Tailwind v4는 button 기본 커서가 default) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label[for],
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
