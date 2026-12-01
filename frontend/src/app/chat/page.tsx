@@ -38,16 +38,45 @@ export default function ChatTestPage() {
   const [showDebug, setShowDebug] = useState(false);
   const [error, setError] = useState("");
 
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const chatAreaRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 최신 메시지 자동 스크롤
+  // scrollIntoView는 window까지 스크롤시켜 모바일에서 헤더가 밀려 올라가므로
+  // 채팅 영역 내부만 스크롤한다.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
+    const area = chatAreaRef.current;
+    if (!area) return;
+
+    area.scrollTo({
+      top: area.scrollHeight,
       behavior: "smooth",
-      block: "end",
     });
   }, [messages, loading]);
+
+  // 모바일 키보드 대응
+  // iOS Safari는 키보드가 올라와도 레이아웃 높이를 줄이지 않고 페이지를 밀어 올린다.
+  // 실제로 보이는 영역(visualViewport)에 채팅 화면의 높이·위치를 맞춰 헤더를 고정한다.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const main = mainRef.current;
+    if (!vv || !main) return;
+
+    const sync = () => {
+      main.style.height = `${vv.height}px`;
+      main.style.transform = `translateY(${vv.offsetTop}px)`;
+    };
+
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+    };
+  }, []);
 
   // 메시지 전송
   const sendMessage = async () => {
@@ -134,7 +163,10 @@ export default function ChatTestPage() {
   };
 
   return (
-    <main className="h-dvh overflow-hidden text-[#624B3D]">
+    <main
+      ref={mainRef}
+      className="fixed inset-x-0 top-0 h-dvh overflow-hidden text-[#624B3D]"
+    >
       <div className="mx-auto flex h-full max-w-2xl flex-col min-[720px]:border min-[720px]:border-black/10">
 
          <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-3">
@@ -181,7 +213,10 @@ export default function ChatTestPage() {
         {/* =========================
             Chat Area
         ========================= */}
-        <section className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <section
+          ref={chatAreaRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5"
+        >
 
           {/* 초기 화면 */}
           {messages.length === 0 && (
@@ -312,10 +347,6 @@ export default function ChatTestPage() {
               </div>
             )}
 
-            {messages.length > 0 && (
-              <div ref={bottomRef} />
-            )}
-
           </div>
 
         </section>
@@ -384,7 +415,7 @@ export default function ChatTestPage() {
 
           <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-[#806B5C]">
 
-            <span>BebeMomo · Local Agent Test</span>
+            <span>BebeMomo · Agent Test</span>
 
             <button
               type="button"
