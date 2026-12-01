@@ -497,7 +497,7 @@ async def register_vaccination_schedule(
         }
 
     # 3. 카카오 MCP 연결 확인
-    connection = await test_kakao_mcp()
+    connection = await kakao_mcp()
 
     if connection.get("status") != "success":
 
