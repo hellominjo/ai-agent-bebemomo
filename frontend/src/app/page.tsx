@@ -12,28 +12,28 @@ import {
 const agents = [
   {
     id: "baby",
-    name: "Baby Agent",
+    name: "Baby Care",
     description: "신생아 성장·건강",
     icon: Baby,
     color: "#398DBD"
   },
   {
     id: "mom",
-    name: "Mom Agent",
+    name: "Mom Care",
     description: "산모 신체·정서",
     icon: Heart,
     color: "#E47E67"
   },
   {
     id: "medical",
-    name: "Medical Agent",
+    name: "Medical Care",
     description: "의료기관·상담",
     icon: Hospital,
     color: "#689F85"
   },
   {
     id: "family",
-    name: "Family Agent",
+    name: "Family Care",
     description: "가족 돌봄·협업",
     icon: UsersRound,
     color: "#A58570"
@@ -44,17 +44,17 @@ export default function Home() {
   return (
     <main className="flex min-h-dvh justify-center text-[#4B4039] ">
 
-      <div className="w-full max-w-md min-[720px]:px-5 g-[#F9F3EB] min-[720px]:border min-[720px]:border-black/10">
+      <div className="w-full max-w-md min-[720px]:px-6 px-2 g-[#F9F3EB] min-[720px]:border min-[720px]:border-black/10">
 
         {/* BebeMomo Logo */}
-        <div className="mt-8 mb-17 flex flex-col items-center">
+        <div className="mt-5 min-[720px]:mb-17 mb-10 flex flex-col items-center">
           <Image
             src="/logo.png"
             alt="BebeMomo"
             width={280}
             height={280}
             priority
-            className="h-auto w-[260px] object-contain"
+            className="min-[720px]:w-[260px] object-contain"
           />
 
           <p className="text-center text-sm font-medium text-[#806B5C]">
@@ -98,7 +98,7 @@ export default function Home() {
 
         {/* Footer */}
         <footer className="mt-20 text-center text-[11px] tracking-wide text-[#A58570]">
-          BebeMomo · AI Care Agent
+          @BebeMomo · AI Care Agent
         </footer>
 
       </div>

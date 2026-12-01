@@ -17,6 +17,14 @@ body {
   word-break: keep-all;
 }
 
+@media screen and (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* 클릭 가능한 요소는 손가락 커서로 표시 (Tailwind v4는 button 기본 커서가 default) */
 @layer base {
   a[href],

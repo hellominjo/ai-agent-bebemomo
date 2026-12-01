@@ -137,7 +137,7 @@ export default function ChatTestPage() {
     <main className="h-dvh overflow-hidden text-[#624B3D]">
       <div className="mx-auto flex h-full max-w-2xl flex-col border border-black/10">
 
-         <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-4">
+         <header className="flex shrink-0 items-center gap-3 border-b border-[#E9D8C8] px-5 py-3">
 
           <Link
             href="/"
@@ -217,7 +217,7 @@ export default function ChatTestPage() {
                     key={prompt}
                     type="button"
                     onClick={() => selectPrompt(prompt)}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E9D8C8] bg-white px-4 py-4 text-left text-sm transition-colors hover:bg-[#E9D8C8]"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#E9D8C8] bg-white px-4 py-3 text-left text-sm transition-colors hover:bg-[#E9D8C8]"
                   >
                     <span>{prompt}</span>
 
@@ -368,7 +368,7 @@ export default function ChatTestPage() {
               placeholder="베베모모에게 이야기해 주세요."
               aria-label="채팅 메시지"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-white px-3 text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
+              className="min-w-0 flex-1 bg-white px-3 text-base md:text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
             />
 
             <button

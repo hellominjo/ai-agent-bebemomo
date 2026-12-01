@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY mcp_custom ./mcp_custom
 COPY tools ./tools
+COPY api ./api
 
 EXPOSE 8080
 
