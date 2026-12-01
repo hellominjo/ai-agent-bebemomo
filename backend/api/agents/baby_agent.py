@@ -218,7 +218,7 @@ async def handle_baby_onboarding(
     if step <= 1:
 
         return make_reply(
-            "안녕하세요! 아기의 첫 성장을 함께할 "
+            "안녕하세요! 우리 아기의 성장을 함께할 "
             "베베모모예요 ⭐\n"
             "우리 아기를 어떤 이름으로 부르면 좋을까요? "
             "태명이나 애칭도 좋아요!"
@@ -620,14 +620,68 @@ async def handle_calendar(
     ):
 
         # 실제 톡캘린더 MCP 호출은 PlayMCP에서 처리
-        return make_reply(
-            "예방접종 일정 등록 요청을 확인했어요 💗\n\n"
-            "📅 톡캘린더 등록 요청 준비 완료\n\n"
-            "현재는 로컬 테스트 환경이에요.\n"
-            "실제 일정은 아직 등록되지 않았어요.\n"
-            "PlayMCP에서 등록을 진행할 수 있어요."
+        # return make_reply(
+        #     "예방접종 일정 등록 요청을 확인했어요 💗\n\n"
+        #     "📅 톡캘린더 등록 요청 준비 완료\n\n"
+        #     "현재는 로컬 테스트 환경이에요.\n"
+        #     "실제 일정은 아직 등록되지 않았어요.\n"
+        #     "PlayMCP에서 등록을 진행할 수 있어요."
+        # )
+
+        # 실제 톡캘린더 일정 등록 및 메시지 전송
+        registration = await call_mcp_tool(
+            "register_vaccination_schedule",
+            {
+                "baby_name": baby_name,
+                "birth_date": birth_date
+            }
         )
 
+        result = registration.get("result", {})
+        tool_calls = [registration]
+
+        # Local MCP 테스트 환경
+        if result.get("status") == "mock":
+            return make_reply(
+                "예방접종 일정 등록 요청을 확인했어요 💗\n\n"
+                "📅 톡캘린더 등록 요청 준비 완료\n\n"
+                "로컬 테스트 환경에서는 실제 일정을 등록하지 않아요.",
+                tool_calls
+            )
+
+         # 일정 등록 실패
+        if not result.get("calendar_registered"):
+            return make_reply(
+                "예방접종 일정을 등록하지 못했어요.\n\n"
+                f"{result.get('message', '카카오 MCP 연결 상태를 확인해주세요.')}",
+                tool_calls
+            )
+
+        # 일정 등록 성공
+        reply = (
+            "예방접종 일정을 등록했어요 💗\n\n"
+            "📅 톡캘린더 일정 등록 완료\n"
+        )
+
+  # 리마인드 설정 결과
+        if result.get("reminder_registered"):
+            reply += "🔔 1일 전 리마인드 설정 완료\n"
+        else:
+            reply += "🔔 리마인드 설정 확인 필요\n"
+
+        # 카카오톡 메시지 전송 결과
+        if result.get("notification_sent"):
+            reply += "💬 나와의 채팅방 메시지 전송 완료\n"
+        else:
+            reply += "💬 완료 메시지를 전송하지 못했어요.\n"
+
+        reply += (
+            "\n아기의 첫 100일, 엄마의 새로운 100일.\n"
+            "베베모모가 함께할게요."
+        )
+
+        return make_reply(reply, tool_calls)
+    
     # 다른 질문인 경우 Baby Agent Router로 반환
     return None
 

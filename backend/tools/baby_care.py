@@ -1,9 +1,16 @@
+import os
+
 from calendar import monthrange
 from datetime import timedelta
 
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from mcp_custom.client import (
+    call_mcp_tool,
+    kakao_mcp,
+    KAKAO_MCP_SERVER_URL
+)
 
 def get_baby_care_stage(
     baby_name: str,
@@ -440,4 +447,78 @@ def get_vaccination_schedule(
             "실제 일정은 달라질 수 있습니다. "
             "의료기관에 접종 일정을 확인해주세요."
         )
+    }
+
+# ==================================================
+# 예방접종 일정 등록
+# ==================================================
+
+async def register_vaccination_schedule(
+    baby_name: str,
+    birth_date: str
+) -> dict:
+    """
+    아기의 예방접종 일정을 톡캘린더에 등록하고,
+    1일 전 리마인드를 설정합니다.
+
+    일정 등록 성공 후 카카오톡 나와의 채팅방에
+    등록 완료 메시지를 전송합니다.
+
+    사용자의 최종 동의를 받은 후 실행합니다.
+    """
+
+    # 1. 예방접종 일정 조회
+    schedule = get_vaccination_schedule(
+        baby_name=baby_name,
+        birth_date=birth_date
+    )
+
+    if schedule.get("status") != "success":
+        return schedule
+
+    calendar = schedule.get("calendar_suggestion")
+
+    if not calendar:
+        return {
+            "status": "error",
+            "message": "등록할 예방접종 일정이 없어요."
+        }
+
+    # 2. Local 환경 테스트
+    if not os.getenv("K_SERVICE"):
+
+        return {
+            "status": "mock",
+            "environment": "local",
+            "calendar": calendar,
+            "calendar_registered": False,
+            "reminder_registered": False,
+            "notification_sent": False
+        }
+
+    # 3. 카카오 MCP 연결 확인
+    connection = await test_kakao_mcp()
+
+    if connection.get("status") != "success":
+
+        return {
+            "status": "error",
+            "environment": "cloud_run",
+            "message": "카카오 MCP에 연결하지 못했어요.",
+            "calendar_registered": False,
+            "reminder_registered": False,
+            "notification_sent": False,
+            "connection": connection
+        }
+
+    # 4. 실제 카카오 MCP Tool 연동 준비
+    return {
+        "status": "pending",
+        "environment": "cloud_run",
+        "message": "카카오 MCP Tool 연동 설정이 필요해요.",
+        "calendar": calendar,
+        "calendar_registered": False,
+        "reminder_registered": False,
+        "notification_sent": False,
+        "available_tools": connection.get("tools", [])
     }

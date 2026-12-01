@@ -78,6 +78,37 @@ export default function ChatTestPage() {
     };
   }, []);
 
+  // 키보드가 올라오는 등 채팅 영역 높이가 바뀌어도 최신 메시지가 보이도록 유지
+  // 높이가 줄어도 scrollTop은 그대로라 하단 메시지가 잘리므로,
+  // 사용자가 맨 아래를 보고 있었다면 다시 맨 아래로 맞춘다.
+  useEffect(() => {
+    const area = chatAreaRef.current;
+    if (!area) return;
+
+    const BOTTOM_THRESHOLD = 80;
+    let stickToBottom = true;
+
+    const onScroll = () => {
+      stickToBottom =
+        area.scrollHeight - area.scrollTop - area.clientHeight <
+        BOTTOM_THRESHOLD;
+    };
+
+    const observer = new ResizeObserver(() => {
+      if (stickToBottom) {
+        area.scrollTop = area.scrollHeight;
+      }
+    });
+
+    area.addEventListener("scroll", onScroll, { passive: true });
+    observer.observe(area);
+
+    return () => {
+      area.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
   // 메시지 전송
   const sendMessage = async () => {
     if (!input.trim() || loading) return;

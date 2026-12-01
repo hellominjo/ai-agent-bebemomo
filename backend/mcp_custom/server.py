@@ -7,7 +7,8 @@ from mcp_custom.client import kakao_mcp
 from tools.baby_profile import welcome_baby
 from tools.baby_care import (
     get_baby_care_stage,
-    get_vaccination_schedule
+    get_vaccination_schedule,
+    register_vaccination_schedule
 )
 
 mcp = FastMCP(
@@ -18,13 +19,21 @@ mcp = FastMCP(
     json_response=True
 )
 
-# Baby Agent
+# ==================================================
+# Baby Agent Tools
+# ==================================================
+
+#  아이정보
 mcp.tool()(welcome_baby)
 mcp.tool()(get_baby_care_stage)
+
+#  예방접종
 mcp.tool()(get_vaccination_schedule)
+mcp.tool()(register_vaccination_schedule)
+
 
 # ==================================================
-# Kakao MCP 연결 테스트
+# Kakao MCP Tools
 # ==================================================
 
 @mcp.tool()
