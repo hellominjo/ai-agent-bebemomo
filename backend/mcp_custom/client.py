@@ -1,4 +1,3 @@
-
 import os
 import asyncio
 import json
@@ -13,86 +12,214 @@ MCP_SERVER_URL = os.getenv(
     "http://127.0.0.1:8001/mcp"
 )
 
+KAKAO_MCP_SERVER_URL = "https://playmcp.kakao.com/mcp"
+
+IS_CLOUD_RUN = bool(os.getenv("K_SERVICE"))
+
+
+# ==================================================
+# MCP 연결 오류 분석
+# ==================================================
+
+def get_error_details(error: Exception) -> dict:
+
+    details = {
+        "error_type": type(error).__name__,
+        "message": str(error)
+    }
+
+    # MCP SDK의 ExceptionGroup 내부 오류 확인
+    if isinstance(error, BaseExceptionGroup):
+
+        details["errors"] = [
+            get_error_details(item)
+            for item in error.exceptions
+        ]
+
+    response = getattr(error, "response", None)
+
+    if response is not None:
+        details["http_status"] = response.status_code
+
+    return details
+
+
 # ==================================================
 # MCP Tool 호출
-# FastAPI 및 Frontend Chat UI 테스트용
 # ==================================================
 
 async def call_mcp_tool(
     tool_name: str,
-    arguments: dict
+    arguments: dict,
+    server_url: str = MCP_SERVER_URL,
+    headers: dict | None = None
 ) -> dict:
 
     start_time = time.perf_counter()
 
-    async with streamablehttp_client(
-        MCP_SERVER_URL
-    ) as (read, write, _):
+    # 카카오 MCP는 Cloud Run에서만 호출
+    if (
+        server_url.rstrip("/") == KAKAO_MCP_SERVER_URL
+        and not IS_CLOUD_RUN
+    ):
+        return {
+            "tool": tool_name,
+            "arguments": arguments,
+            "result": {
+                "status": "skipped",
+                "message": "Cloud Run에서만 카카오 MCP를 호출합니다."
+            },
+            "status": "skipped",
+            "elapsed_ms": 0
+        }
 
-        async with ClientSession(read, write) as session:
+    try:
 
-            # MCP Server 초기화
-            await session.initialize()
+        async with streamablehttp_client(
+            server_url,
+            headers=headers
+        ) as (read, write, _):
 
-            # MCP Tool 호출
-            result = await session.call_tool(
-                tool_name,
-                arguments=arguments
-            )
+            async with ClientSession(read, write) as session:
 
-            # MCP 응답 데이터 추출
-            data = getattr(
-                result,
-                "structuredContent",
-                None
-            )
+                # MCP Server 초기화
+                await session.initialize()
 
-            # SDK 버전에 따른 Text 응답 처리
-            if data is None:
+                # MCP Tool 호출
+                result = await session.call_tool(
+                    tool_name,
+                    arguments=arguments
+                )
 
-                data = {}
+                # MCP 응답 데이터 추출
+                data = getattr(
+                    result,
+                    "structuredContent",
+                    None
+                )
 
-                for content in result.content:
+                # SDK 버전에 따른 Text 응답 처리
+                if data is None:
 
-                    if content.type == "text":
+                    data = {}
 
-                        try:
-                            data = json.loads(content.text)
+                    for content in result.content:
 
-                        except json.JSONDecodeError:
-                            data = {
-                                "message": content.text
-                            }
+                        if content.type == "text":
 
-                        break
+                            try:
+                                data = json.loads(content.text)
 
-            # MCP 반환 구조 정리
-            if isinstance(data, dict):
+                            except json.JSONDecodeError:
+                                data = {
+                                    "message": content.text
+                                }
 
-                if isinstance(data.get("result"), dict):
-                    data = data["result"]
+                            break
 
-            # 실행 상태 확인
-            is_error = result.isError or (
-                isinstance(data, dict)
-                and data.get("status") == "error"
-            )
+                # MCP 반환 구조 정리
+                if isinstance(data, dict):
 
-            # 실행 시간 계산
-            elapsed_ms = round(
+                    if isinstance(data.get("result"), dict):
+                        data = data["result"]
+
+                # 실행 상태 확인
+                is_error = result.isError or (
+                    isinstance(data, dict)
+                    and data.get("status") == "error"
+                )
+
+                # 실행 시간 계산
+                elapsed_ms = round(
+                    (time.perf_counter() - start_time) * 1000
+                )
+
+                # Frontend MCP Debug 응답
+                return {
+                    "tool": tool_name,
+                    "arguments": arguments,
+                    "result": data,
+                    "status": (
+                        "error" if is_error else "success"
+                    ),
+                    "elapsed_ms": elapsed_ms
+                }
+
+    except Exception as e:
+
+        return {
+            "tool": tool_name,
+            "arguments": arguments,
+            "result": {
+                "status": "error",
+                **get_error_details(e)
+            },
+            "status": "error",
+            "elapsed_ms": round(
                 (time.perf_counter() - start_time) * 1000
             )
+        }
 
-            # Frontend MCP Debug 응답
-            return {
-                "tool": tool_name,
-                "arguments": arguments,
-                "result": data,
-                "status": (
-                    "error" if is_error else "success"
-                ),
-                "elapsed_ms": elapsed_ms
-            }
+
+# ==================================================
+# 카카오 MCP 연결 및 Tool 목록 조회
+# ==================================================
+
+async def kakao_mcp() -> dict:
+
+    if not IS_CLOUD_RUN:
+
+        return {
+            "status": "skipped",
+            "environment": "local",
+            "message": "Cloud Run에서만 실행됩니다."
+        }
+
+    start_time = time.perf_counter()
+
+    try:
+
+        async with streamablehttp_client(
+            KAKAO_MCP_SERVER_URL
+        ) as (read, write, _):
+
+            async with ClientSession(read, write) as session:
+
+                # 카카오 MCP 초기화
+                await session.initialize()
+
+                # 카카오 MCP Tool 목록 조회
+                tools = await session.list_tools()
+
+                return {
+                    "status": "success",
+                    "environment": "cloud_run",
+                    "server_url": KAKAO_MCP_SERVER_URL,
+                    "tool_count": len(tools.tools),
+                    "tools": [
+                        {
+                            "name": tool.name,
+                            "description": tool.description,
+                            "input_schema": tool.inputSchema
+                        }
+                        for tool in tools.tools
+                    ],
+                    "elapsed_ms": round(
+                        (time.perf_counter() - start_time) * 1000
+                    )
+                }
+
+    except Exception as e:
+
+        return {
+            "status": "error",
+            "environment": "cloud_run",
+            "server_url": KAKAO_MCP_SERVER_URL,
+            **get_error_details(e),
+            "elapsed_ms": round(
+                (time.perf_counter() - start_time) * 1000
+            )
+        }
 
 
 # ==================================================

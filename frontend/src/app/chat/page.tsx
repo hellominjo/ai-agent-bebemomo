@@ -368,7 +368,7 @@ export default function ChatTestPage() {
               placeholder="베베모모에게 이야기해 주세요."
               aria-label="채팅 메시지"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-white px-3 text-base md:text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
+              className="min-w-0 flex-1 bg-white px-3 text-sm text-[#624B3D] outline-none placeholder:text-[#A58570]"
             />
 
             <button

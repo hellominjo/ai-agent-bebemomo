@@ -2,6 +2,7 @@ import os
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from mcp.server.fastmcp import FastMCP
+from mcp_custom.client import kakao_mcp
 
 from tools.baby_profile import welcome_baby
 from tools.baby_care import (
@@ -21,6 +22,23 @@ mcp = FastMCP(
 mcp.tool()(welcome_baby)
 mcp.tool()(get_baby_care_stage)
 mcp.tool()(get_vaccination_schedule)
+
+# ==================================================
+# Kakao MCP 연결 테스트
+# ==================================================
+
+@mcp.tool()
+async def kakao_connection() -> dict:
+    """
+    Cloud Run 환경에서 카카오 MCP 서버에 연결하고
+    사용 가능한 Tool 목록 및 입력 스키마를 확인합니다.
+
+    톡캘린더 일정 등록, 1일 전 리마인드 설정,
+    카카오톡 나와의 채팅방 메시지 전송을 위한
+    연결 상태 및 연동 가능 여부를 검증합니다.
+    """
+
+    return await kakao_mcp()
 
 # Tool 1. 아기의 생후 일수 계산
 @mcp.tool()

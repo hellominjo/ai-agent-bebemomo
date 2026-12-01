@@ -17,7 +17,8 @@ body {
   word-break: keep-all;
 }
 
-@media screen and (max-width: 768px) {
+/* iOS Safari는 16px 미만 입력창에 포커스하면 화면을 자동 확대하므로 iOS에서만 16px 유지 */
+@supports (-webkit-touch-callout: none) {
   input,
   textarea,
   select {
